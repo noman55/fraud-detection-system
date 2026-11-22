@@ -1,0 +1,240 @@
+{
+  "test_rows": 30767,
+  "test_frauds": 262,
+  "test_fraud_rate": 0.008515617382260214,
+  "total_fraud_amount": 75056.38,
+  "models": {
+    "prior": {
+      "pr_auc": 0.008515617382260214,
+      "roc_auc": 0.5,
+      "threshold": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "f1_macro": 0.4978619924272098,
+      "recall_at_precision_80": 0.0,
+      "recall_at_precision_50": 0.0,
+      "precision_at_top_1pct": 0.0,
+      "alerts": 0,
+      "alert_rate": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 262,
+      "tn": 30505,
+      "fraud_amount_prevented": 0.0,
+      "fraud_amount_missed": 75056.38,
+      "review_cost": 0.0,
+      "net_benefit": 0.0,
+      "net_benefit_pct_of_fraud_loss": 0.0,
+      "label": "Prior (constant)"
+    },
+    "rule": {
+      "pr_auc": 0.47754693096456347,
+      "roc_auc": 0.9077192326123484,
+      "threshold": 2.0,
+      "precision": 0.4077669902912621,
+      "recall": 0.6412213740458015,
+      "f1": 0.49851632047477745,
+      "f1_macro": 0.7464812953014702,
+      "recall_at_precision_80": 0.366412213740458,
+      "recall_at_precision_50": 0.366412213740458,
+      "precision_at_top_1pct": 0.4755700325732899,
+      "alerts": 412,
+      "alert_rate": 0.01339097084538629,
+      "tp": 168,
+      "fp": 244,
+      "fn": 94,
+      "tn": 30261,
+      "fraud_amount_prevented": 62993.509999999995,
+      "fraud_amount_missed": 12062.869999999999,
+      "review_cost": 2060.0,
+      "net_benefit": 60933.509999999995,
+      "net_benefit_pct_of_fraud_loss": 0.811836515430134,
+      "label": "Risk-points rule",
+      "pr_auc_ci95": [
+        0.42148409773306506,
+        0.5343576295752644
+      ]
+    },
+    "logreg": {
+      "pr_auc": 0.7217379786448523,
+      "roc_auc": 0.9713681025886133,
+      "threshold": 0.6975440485389477,
+      "precision": 0.2196078431372549,
+      "recall": 0.8549618320610687,
+      "f1": 0.3494539781591264,
+      "f1_macro": 0.6678060569943212,
+      "recall_at_precision_80": 0.6068702290076335,
+      "recall_at_precision_50": 0.7442748091603053,
+      "precision_at_top_1pct": 0.6026058631921825,
+      "alerts": 1020,
+      "alert_rate": 0.033152403549257324,
+      "tp": 224,
+      "fp": 796,
+      "fn": 38,
+      "tn": 29709,
+      "fraud_amount_prevented": 70472.23000000001,
+      "fraud_amount_missed": 4584.150000000001,
+      "review_cost": 5100.0,
+      "net_benefit": 65372.23000000001,
+      "net_benefit_pct_of_fraud_loss": 0.8709749923990473,
+      "label": "Logistic regression",
+      "pr_auc_ci95": [
+        0.6730805733860753,
+        0.7712975725155028
+      ]
+    },
+    "gbm": {
+      "pr_auc": 0.8156070119128008,
+      "roc_auc": 0.9801067526159521,
+      "threshold": 0.3424754054509185,
+      "precision": 0.4878587196467991,
+      "recall": 0.8435114503816794,
+      "f1": 0.6181818181818182,
+      "f1_macro": 0.8068465446653184,
+      "recall_at_precision_80": 0.732824427480916,
+      "recall_at_precision_50": 0.8435114503816794,
+      "precision_at_top_1pct": 0.6644951140065146,
+      "alerts": 453,
+      "alert_rate": 0.014723567458640752,
+      "tp": 221,
+      "fp": 232,
+      "fn": 41,
+      "tn": 30273,
+      "fraud_amount_prevented": 70662.61000000002,
+      "fraud_amount_missed": 4393.77,
+      "review_cost": 2265.0,
+      "net_benefit": 68397.61000000002,
+      "net_benefit_pct_of_fraud_loss": 0.9112830914573817,
+      "label": "Gradient boosting (final)",
+      "pr_auc_ci95": [
+        0.7793781664103515,
+        0.8525499168756063
+      ],
+      "pr_auc_delta_vs_logreg_ci95": [
+        0.06742987139833825,
+        0.1215820545864824
+      ]
+    }
+  },
+  "alert_on_everything_net_benefit": -78778.62,
+  "cost_sensitivity": [
+    {
+      "review_cost": 1.0,
+      "threshold": 0.10162243871497598,
+      "alerts": 1221,
+      "precision": 0.1981981981981982,
+      "recall": 0.9236641221374046,
+      "net_benefit": 71733.49
+    },
+    {
+      "review_cost": 2.0,
+      "threshold": 0.12205264619667852,
+      "alerts": 1082,
+      "precision": 0.2199630314232902,
+      "recall": 0.9083969465648855,
+      "net_benefit": 70402.72
+    },
+    {
+      "review_cost": 5.0,
+      "threshold": 0.3424754054509185,
+      "alerts": 453,
+      "precision": 0.4878587196467991,
+      "recall": 0.8435114503816794,
+      "net_benefit": 68397.61000000002
+    },
+    {
+      "review_cost": 10.0,
+      "threshold": 0.4364256954390747,
+      "alerts": 352,
+      "precision": 0.5994318181818182,
+      "recall": 0.8053435114503816,
+      "net_benefit": 65386.53000000001
+    },
+    {
+      "review_cost": 25.0,
+      "threshold": 0.4364256954390747,
+      "alerts": 352,
+      "precision": 0.5994318181818182,
+      "recall": 0.8053435114503816,
+      "net_benefit": 60106.53000000001
+    },
+    {
+      "review_cost": 50.0,
+      "threshold": 0.7659641569013641,
+      "alerts": 212,
+      "precision": 0.8632075471698113,
+      "recall": 0.6984732824427481,
+      "net_benefit": 51169.75
+    }
+  ],
+  "segments": [
+    {
+      "segment": "Foreign country",
+      "transactions": 1101,
+      "frauds": 127,
+      "recall": 0.9921259842519685,
+      "precision": 0.7368421052631579
+    },
+    {
+      "segment": "Domestic",
+      "transactions": 29666,
+      "frauds": 135,
+      "recall": 0.7037037037037037,
+      "precision": 0.33687943262411346
+    },
+    {
+      "segment": "New device",
+      "transactions": 1319,
+      "frauds": 168,
+      "recall": 0.9761904761904762,
+      "precision": 0.70995670995671
+    },
+    {
+      "segment": "Known device",
+      "transactions": 29147,
+      "frauds": 93,
+      "recall": 0.6021505376344086,
+      "precision": 0.2545454545454545
+    },
+    {
+      "segment": "Night (00-06h)",
+      "transactions": 1016,
+      "frauds": 106,
+      "recall": 0.9339622641509434,
+      "precision": 0.5755813953488372
+    },
+    {
+      "segment": "Daytime",
+      "transactions": 29751,
+      "frauds": 156,
+      "recall": 0.782051282051282,
+      "precision": 0.43416370106761565
+    },
+    {
+      "segment": "Domestic + known device",
+      "transactions": 28206,
+      "frauds": 72,
+      "recall": 0.5,
+      "precision": 0.21176470588235294
+    }
+  ],
+  "validation_vs_test_pr_auc": {
+    "prior": [
+      0.009035948774621336,
+      0.008515617382260214
+    ],
+    "rule": [
+      0.5278514569138301,
+      0.47754693096456347
+    ],
+    "logreg": [
+      0.7743508857145753,
+      0.7217379786448523
+    ],
+    "gbm": [
+      0.8351706632041045,
+      0.8156070119128008
+    ]
+  }
+}

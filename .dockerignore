@@ -1,0 +1,8 @@
+.venv
+.git
+data
+report
+tests
+__pycache__
+*.pdf
+*.docx

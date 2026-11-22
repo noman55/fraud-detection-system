@@ -1,0 +1,9 @@
+{
+  "chronological_order": true,
+  "no_transaction_id_overlap": true,
+  "splits_cover_all_rows": true,
+  "preprocessor_statistics_equal_train_only": true,
+  "preprocessor_statistics_differ_from_full_data": true,
+  "velocity_features_causal_match_rate": 1.0,
+  "all_passed": true
+}

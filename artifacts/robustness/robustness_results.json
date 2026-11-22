@@ -1,0 +1,280 @@
+{
+  "api_cases": [
+    {
+      "case": "Valid transaction",
+      "expected": 200,
+      "status": 200,
+      "model_used": "gbm",
+      "fraud_score": 0.996724,
+      "warnings": null,
+      "detail": null
+    },
+    {
+      "case": "Missing optional field (avg_amount_7d)",
+      "expected": "200 + warning",
+      "status": 200,
+      "model_used": "gbm",
+      "fraud_score": 0.99742,
+      "warnings": "missing:avg_amount_7d",
+      "detail": null
+    },
+    {
+      "case": "All optional fields missing",
+      "expected": "200 + warnings",
+      "status": 200,
+      "model_used": "gbm",
+      "fraud_score": 0.933276,
+      "warnings": "missing:customer_age;missing:account_age_days;missing:balance_before;missing:avg_amount_7d;missing:txn_count_1h;missing:txn_count_24h;missing:minutes_since_last_txn;missing:is_new_device",
+      "detail": null
+    },
+    {
+      "case": "Unseen merchant category",
+      "expected": "200 + warning",
+      "status": 200,
+      "model_used": "gbm",
+      "fraud_score": 0.996655,
+      "warnings": "unseen_category:merchant_category=space_tourism",
+      "detail": null
+    },
+    {
+      "case": "Unseen country code",
+      "expected": "200 + warning",
+      "status": 200,
+      "model_used": "gbm",
+      "fraud_score": 0.996724,
+      "warnings": "unseen_category:country=ZZ",
+      "detail": null
+    },
+    {
+      "case": "Extreme amount (1,000,000)",
+      "expected": "200 + clipped",
+      "status": 200,
+      "model_used": "gbm",
+      "fraud_score": 0.996393,
+      "warnings": "clipped_outlier:amount;clipped_outlier:amount_to_avg7d",
+      "detail": null
+    },
+    {
+      "case": "Amount above schema limit",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Input should be less than or equal to 1000000"
+    },
+    {
+      "case": "Negative amount",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Input should be greater than 0"
+    },
+    {
+      "case": "NaN-like string amount",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Input should be a finite number"
+    },
+    {
+      "case": "Wrong type (amount='abc')",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Input should be a valid number, unable to parse string as a number"
+    },
+    {
+      "case": "Missing required field (country)",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Field required"
+    },
+    {
+      "case": "Invalid enum (transaction_type)",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Input should be 'purchase', 'payment', 'transfer' or 'withdrawal'"
+    },
+    {
+      "case": "Bad country format",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "String should match pattern '^[A-Z]{2}$'"
+    },
+    {
+      "case": "Unknown extra field",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Extra inputs are not permitted"
+    },
+    {
+      "case": "Inconsistent counts (24h < 1h)",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "Value error, txn_count_24h must be >= txn_count_1h"
+    },
+    {
+      "case": "Injection-style id",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "String should match pattern '^[A-Za-z0-9_\\-]+$'"
+    },
+    {
+      "case": "Malformed JSON body",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "JSON decode error"
+    },
+    {
+      "case": "Empty batch",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "List should have at least 1 item after validation, not 0"
+    },
+    {
+      "case": "Oversized batch (5,001)",
+      "expected": 422,
+      "status": 422,
+      "model_used": null,
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "List should have at most 5000 items after validation, not 5001"
+    },
+    {
+      "case": "Model raises -> rule fallback",
+      "expected": "200 degraded",
+      "status": 200,
+      "model_used": "rule_fallback",
+      "fraud_score": 1.0,
+      "warnings": null,
+      "detail": null
+    },
+    {
+      "case": "Repeated failures open circuit breaker",
+      "expected": "circuit_open",
+      "status": 200,
+      "model_used": "rule_fallback",
+      "fraud_score": null,
+      "warnings": null,
+      "detail": "circuit_open=True, status=degraded"
+    },
+    {
+      "case": "Artifacts missing -> rule fallback",
+      "expected": "200 degraded",
+      "status": 200,
+      "model_used": "rule_fallback",
+      "fraud_score": 1.0,
+      "warnings": null,
+      "detail": null
+    }
+  ],
+  "perturbations": {
+    "rows": 3000,
+    "baseline_alert_rate": 0.013666666666666667,
+    "perturbations": [
+      {
+        "perturbation": "customer_age missing",
+        "decision_flip_rate": 0.001,
+        "mean_abs_score_change": 0.0023097699999999996,
+        "p99_abs_score_change": 0.03689307999999966,
+        "alert_rate": 0.014666666666666666,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "balance_before missing",
+        "decision_flip_rate": 0.0026666666666666666,
+        "mean_abs_score_change": 0.006022111,
+        "p99_abs_score_change": 0.08412349999999967,
+        "alert_rate": 0.01633333333333333,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "avg_amount_7d missing",
+        "decision_flip_rate": 0.002,
+        "mean_abs_score_change": 0.0033404526666666666,
+        "p99_abs_score_change": 0.04551427999999989,
+        "alert_rate": 0.011666666666666667,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "minutes_since_last_txn missing",
+        "decision_flip_rate": 0.005666666666666667,
+        "mean_abs_score_change": 0.0069584880000000005,
+        "p99_abs_score_change": 0.145810979999997,
+        "alert_rate": 0.008,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "is_new_device missing",
+        "decision_flip_rate": 0.0026666666666666666,
+        "mean_abs_score_change": 0.002988428,
+        "p99_abs_score_change": 0.05099385999999768,
+        "alert_rate": 0.011,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "unseen merchant_category + country",
+        "decision_flip_rate": 0.04666666666666667,
+        "mean_abs_score_change": 0.049447648,
+        "p99_abs_score_change": 0.6198528999999993,
+        "alert_rate": 0.059,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "amount x100 (outlier)",
+        "decision_flip_rate": 0.024333333333333332,
+        "mean_abs_score_change": 0.027637075333333334,
+        "p99_abs_score_change": 0.384810819999999,
+        "alert_rate": 0.038,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "avg_amount_7d = 0",
+        "decision_flip_rate": 0.002,
+        "mean_abs_score_change": 0.004501234,
+        "p99_abs_score_change": 0.06315287999999972,
+        "alert_rate": 0.013666666666666667,
+        "any_nan_scores": false
+      },
+      {
+        "perturbation": "velocity counts extreme (500/900)",
+        "decision_flip_rate": 0.009666666666666667,
+        "mean_abs_score_change": 0.012008485666666667,
+        "p99_abs_score_change": 0.22469740999999893,
+        "alert_rate": 0.023333333333333334,
+        "any_nan_scores": false
+      }
+    ]
+  }
+}

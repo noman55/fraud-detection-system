@@ -1,0 +1,328 @@
+{
+  "thresholds": {
+    "psi_warn": 0.1,
+    "psi_alert": 0.25,
+    "ks_p_alert": 0.001,
+    "system": {
+      "p95_latency_ms": {
+        "warn": 100,
+        "critical": 250
+      },
+      "error_rate": {
+        "warn": 0.01,
+        "critical": 0.05
+      },
+      "fallback_rate": {
+        "warn": 0.01,
+        "critical": 0.1
+      },
+      "alert_rate_ratio": {
+        "warn": 1.5,
+        "critical": 2.5
+      }
+    },
+    "concept": {
+      "pr_auc_relative_drop_warn": 0.1,
+      "pr_auc_relative_drop_critical": 0.2
+    }
+  },
+  "baseline_validation_pr_auc": 0.8351706632041045,
+  "scenarios": {
+    "stable_test_window": {
+      "max_psi": 0.002132366685728031,
+      "features_in_alert": 0,
+      "features_in_warn": 0,
+      "top_features": [
+        {
+          "feature": "minutes_since_last_txn",
+          "psi": 0.002132366685728031,
+          "ks_stat": 0.017977703383495303,
+          "ks_p": 0.12254557840442748,
+          "status": "stable"
+        },
+        {
+          "feature": "balance_before",
+          "psi": 0.0006430417840832724,
+          "ks_stat": 0.01602419148307449,
+          "ks_p": 0.2177218656171508,
+          "status": "stable"
+        },
+        {
+          "feature": "amount_to_balance",
+          "psi": 0.0006222710525459319,
+          "ks_stat": 0.014170627441967398,
+          "ks_p": 0.351085085076419,
+          "status": "stable"
+        },
+        {
+          "feature": "avg_amount_7d",
+          "psi": 0.00047126932617813085,
+          "ks_stat": 0.007634023578691362,
+          "ks_p": 0.9627616259512815,
+          "status": "stable"
+        },
+        {
+          "feature": "hour",
+          "psi": 0.00044872320247150434,
+          "ks_stat": 0.00930344199954497,
+          "ks_p": 0.8470942555401724,
+          "status": "stable"
+        },
+        {
+          "feature": "account_age_days",
+          "psi": 0.00036788287394427273,
+          "ks_stat": 0.008527467741411221,
+          "ks_p": 0.9105186446635836,
+          "status": "stable"
+        },
+        {
+          "feature": "txn_count_24h",
+          "psi": 0.0003583843943954973,
+          "ks_stat": 0.009256463093574308,
+          "ks_p": 0.8513562358456697,
+          "status": "stable"
+        },
+        {
+          "feature": "merchant_category",
+          "psi": 0.00028943799681475484,
+          "ks_stat": null,
+          "ks_p": null,
+          "status": "stable"
+        }
+      ],
+      "psi_by_feature": {
+        "minutes_since_last_txn": 0.002132366685728031,
+        "balance_before": 0.0006430417840832724,
+        "amount_to_balance": 0.0006222710525459319,
+        "avg_amount_7d": 0.00047126932617813085,
+        "hour": 0.00044872320247150434,
+        "account_age_days": 0.00036788287394427273,
+        "txn_count_24h": 0.0003583843943954973,
+        "merchant_category": 0.00028943799681475484,
+        "amount": 0.00025195199745896117,
+        "log_amount": 0.00025195199745896117,
+        "customer_age": 0.00021981931130938566,
+        "country": 0.00020940711704596162,
+        "is_night": 0.00019297898254096618,
+        "is_new_device": 0.0001650822824773825,
+        "channel": 0.00014491423476112908,
+        "amount_to_avg7d": 6.842038037694939e-05,
+        "transaction_type": 5.3116878770566234e-05,
+        "payment_method": 2.8818381524405318e-05,
+        "is_foreign": 1.3297713414980527e-05,
+        "txn_count_1h": 0.0
+      },
+      "pr_auc": 0.8156070119128008,
+      "concept_status": "ok",
+      "retrain_triggered": false
+    },
+    "covariate_shift": {
+      "max_psi": 1.022698689986889,
+      "features_in_alert": 5,
+      "features_in_warn": 0,
+      "top_features": [
+        {
+          "feature": "merchant_category",
+          "psi": 1.022698689986889,
+          "ks_stat": null,
+          "ks_p": null,
+          "status": "alert"
+        },
+        {
+          "feature": "log_amount",
+          "psi": 0.35866959414545285,
+          "ks_stat": 0.24474614359541064,
+          "ks_p": 2.43042575165953e-227,
+          "status": "alert"
+        },
+        {
+          "feature": "amount",
+          "psi": 0.358621672077575,
+          "ks_stat": 0.24474614359541064,
+          "ks_p": 2.43042575165953e-227,
+          "status": "alert"
+        },
+        {
+          "feature": "is_foreign",
+          "psi": 0.34540301913914856,
+          "ks_stat": null,
+          "ks_p": null,
+          "status": "alert"
+        },
+        {
+          "feature": "amount_to_avg7d",
+          "psi": 0.3199067277418719,
+          "ks_stat": 0.2412055940276323,
+          "ks_p": 1.4753501729702827e-219,
+          "status": "alert"
+        },
+        {
+          "feature": "minutes_since_last_txn",
+          "psi": 0.002132366685728031,
+          "ks_stat": 0.017977703383495303,
+          "ks_p": 0.12254557840442748,
+          "status": "stable"
+        },
+        {
+          "feature": "balance_before",
+          "psi": 0.0006430417840832724,
+          "ks_stat": 0.01602419148307449,
+          "ks_p": 0.2177218656171508,
+          "status": "stable"
+        },
+        {
+          "feature": "amount_to_balance",
+          "psi": 0.0006222710525459319,
+          "ks_stat": 0.014170627441967398,
+          "ks_p": 0.351085085076419,
+          "status": "stable"
+        }
+      ],
+      "psi_by_feature": {
+        "merchant_category": 1.022698689986889,
+        "log_amount": 0.35866959414545285,
+        "amount": 0.358621672077575,
+        "is_foreign": 0.34540301913914856,
+        "amount_to_avg7d": 0.3199067277418719,
+        "minutes_since_last_txn": 0.002132366685728031,
+        "balance_before": 0.0006430417840832724,
+        "amount_to_balance": 0.0006222710525459319,
+        "avg_amount_7d": 0.00047126932617813085,
+        "hour": 0.00044872320247150434,
+        "account_age_days": 0.00036788287394427273,
+        "txn_count_24h": 0.0003583843943954973,
+        "customer_age": 0.00021981931130938566,
+        "country": 0.00020940711704596162,
+        "is_night": 0.00019297898254096618,
+        "is_new_device": 0.0001650822824773825,
+        "channel": 0.00014491423476112908,
+        "transaction_type": 5.3116878770566234e-05,
+        "payment_method": 2.8818381524405318e-05,
+        "txn_count_1h": 0.0
+      },
+      "pr_auc": 0.741706805218098,
+      "concept_status": "warn",
+      "retrain_triggered": true
+    },
+    "concept_shift": {
+      "max_psi": 0.0024174039661361496,
+      "features_in_alert": 0,
+      "features_in_warn": 0,
+      "top_features": [
+        {
+          "feature": "minutes_since_last_txn",
+          "psi": 0.0024174039661361496,
+          "ks_stat": 0.021845483797575338,
+          "ks_p": 0.03249280243187447,
+          "status": "stable"
+        },
+        {
+          "feature": "is_new_device",
+          "psi": 0.001011632842489303,
+          "ks_stat": null,
+          "ks_p": null,
+          "status": "stable"
+        },
+        {
+          "feature": "is_night",
+          "psi": 0.0007723563206759821,
+          "ks_stat": null,
+          "ks_p": null,
+          "status": "stable"
+        },
+        {
+          "feature": "balance_before",
+          "psi": 0.0006430417840832724,
+          "ks_stat": 0.01602419148307449,
+          "ks_p": 0.2177218656171508,
+          "status": "stable"
+        },
+        {
+          "feature": "amount_to_balance",
+          "psi": 0.0006222710525459319,
+          "ks_stat": 0.014170627441967398,
+          "ks_p": 0.351085085076419,
+          "status": "stable"
+        },
+        {
+          "feature": "avg_amount_7d",
+          "psi": 0.00047126932617813085,
+          "ks_stat": 0.007634023578691362,
+          "ks_p": 0.9627616259512815,
+          "status": "stable"
+        },
+        {
+          "feature": "hour",
+          "psi": 0.00044872320247150434,
+          "ks_stat": 0.00930344199954497,
+          "ks_p": 0.8470942555401724,
+          "status": "stable"
+        },
+        {
+          "feature": "account_age_days",
+          "psi": 0.00036788287394427273,
+          "ks_stat": 0.008527467741411221,
+          "ks_p": 0.9105186446635836,
+          "status": "stable"
+        }
+      ],
+      "psi_by_feature": {
+        "minutes_since_last_txn": 0.0024174039661361496,
+        "is_new_device": 0.001011632842489303,
+        "is_night": 0.0007723563206759821,
+        "balance_before": 0.0006430417840832724,
+        "amount_to_balance": 0.0006222710525459319,
+        "avg_amount_7d": 0.00047126932617813085,
+        "hour": 0.00044872320247150434,
+        "account_age_days": 0.00036788287394427273,
+        "txn_count_24h": 0.0003583843943954973,
+        "merchant_category": 0.00028943799681475484,
+        "amount": 0.00025195199745896117,
+        "log_amount": 0.00025195199745896117,
+        "customer_age": 0.00021981931130938566,
+        "country": 0.00020940711704596162,
+        "is_foreign": 0.0001454587055610218,
+        "channel": 0.00014491423476112908,
+        "amount_to_avg7d": 6.842038037694939e-05,
+        "transaction_type": 5.3116878770566234e-05,
+        "payment_method": 2.8818381524405318e-05,
+        "txn_count_1h": 0.0
+      },
+      "pr_auc": 0.3100473238801651,
+      "concept_status": "critical",
+      "retrain_triggered": true
+    }
+  },
+  "test_windows": [
+    {
+      "start": "2026-10-11",
+      "rows": 10126,
+      "max_psi": 0.0032564377921042017,
+      "pr_auc": 0.7783240129230836
+    },
+    {
+      "start": "2026-10-17",
+      "rows": 10212,
+      "max_psi": 0.004215267178521456,
+      "pr_auc": 0.8167610536691362
+    },
+    {
+      "start": "2026-10-23",
+      "rows": 10429,
+      "max_psi": 0.00177392930678793,
+      "pr_auc": 0.8492779860458006
+    }
+  ],
+  "system_alert_example": [
+    {
+      "metric": "p95_latency_ms",
+      "value": 310.0,
+      "level": "critical"
+    },
+    {
+      "metric": "fallback_rate",
+      "value": 0.12,
+      "level": "critical"
+    }
+  ]
+}

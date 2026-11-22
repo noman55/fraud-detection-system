@@ -1,326 +1,142 @@
+"""One-shot evaluation on the held-out TEST split.
+
+Thresholds come from `artifacts/model/metadata.json` (chosen on validation) and are applied UNCHANGED.
+
+Run:  python -m src.evaluate
+Outputs (artifacts/evaluation/): test_metrics.json, curves.npz
 """
-Comprehensive Model Evaluation Script
-Evaluates model performance beyond accuracy, focusing on business impact
-"""
-import pandas as pd
-import numpy as np
+from __future__ import annotations
+
 import json
 from pathlib import Path
-# import matplotlib.pyplot as plt
-# import seaborn as sns
-from sklearn.metrics import (
-    precision_recall_curve, average_precision_score,
-    roc_curve, auc, classification_report, confusion_matrix,
-    precision_score, recall_score, f1_score
-)
+
 import joblib
-from datetime import datetime
-import warnings
-warnings.filterwarnings('ignore')
+import numpy as np
+import pandas as pd
+from sklearn.metrics import average_precision_score, precision_recall_curve
 
-class ModelEvaluator:
-    """Comprehensive model evaluation for fraud detection."""
-    
-    def __init__(self):
-        self.model = None
-        self.test_results = {}
-        
-    def load_model_and_data(self):
-        """Load trained model and test data."""
-        artifacts_dir = Path('artifacts')
-        
-        # Load model
-        model_path = artifacts_dir / 'model' / 'fraud_detection_model.joblib'
-        if model_path.exists():
-            self.model = joblib.load(model_path)
-            print(f"Model loaded: {type(self.model).__name__}")
-        else:
-            raise FileNotFoundError(f"Model not found at {model_path}")
-        
-        # Load test data
-        X_test = pd.read_parquet(artifacts_dir / 'X_test.parquet')
-        y_test = pd.read_parquet(artifacts_dir / 'y_test.parquet')['is_fraud']
-        
-        print(f"Test data loaded: {X_test.shape[0]} samples, {y_test.mean()*100:.2f}% fraud")
-        
-        return X_test, y_test
-    
-    def calculate_performance_metrics(self, X_test, y_test, thresholds=None):
-        """
-        Calculate comprehensive performance metrics at different thresholds.
-        
-        Args:
-            X_test: Test features
-            y_test: Test labels
-            thresholds: List of probability thresholds to evaluate
-        
-        Returns:
-            Dictionary of performance metrics
-        """
-        if thresholds is None:
-            thresholds = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-        
-        # Get predictions
-        y_pred_prob = self.model.predict_proba(X_test)[:, 1]
-        
-        metrics_by_threshold = {}
-        
-        for threshold in thresholds:
-            y_pred = (y_pred_prob >= threshold).astype(int)
-            
-            # Calculate standard metrics
-            precision = precision_score(y_test, y_pred, zero_division=0)
-            recall = recall_score(y_test, y_pred, zero_division=0)
-            f1 = f1_score(y_test, y_pred, zero_division=0)
-            
-            # Calculate confusion matrix
-            tn, fp, fn, tp = confusion_matrix(y_test, y_pred).ravel()
-            
-            # Calculate business metrics
-            # Assumptions:
-            # - Average fraud amount: $500
-            # - Investigation cost per false positive: $10
-            # - Revenue loss per missed fraud: $500
-            
-            avg_fraud_amount = 500
-            investigation_cost = 10
-            
-            fraud_amount_saved = tp * avg_fraud_amount
-            investigation_costs = fp * investigation_cost
-            missed_fraud_cost = fn * avg_fraud_amount
-            
-            net_savings = fraud_amount_saved - investigation_costs - missed_fraud_cost
-            
-            # Calculate rates
-            fraud_catch_rate = tp / (tp + fn) if (tp + fn) > 0 else 0
-            false_positive_rate = fp / (fp + tn) if (fp + tn) > 0 else 0
-            
-            metrics_by_threshold[threshold] = {
-                'threshold': threshold,
-                'precision': precision,
-                'recall': recall,
-                'f1': f1,
-                'confusion_matrix': {
-                    'true_negatives': int(tn),
-                    'false_positives': int(fp),
-                    'false_negatives': int(fn),
-                    'true_positives': int(tp)
-                },
-                'business_impact': {
-                    'fraud_amount_saved': fraud_amount_saved,
-                    'investigation_costs': investigation_costs,
-                    'missed_fraud_cost': missed_fraud_cost,
-                    'net_savings': net_savings,
-                    'fraud_catch_rate': fraud_catch_rate,
-                    'false_positive_rate': false_positive_rate,
-                    'cost_per_caught_fraud': investigation_costs / tp if tp > 0 else float('inf')
-                }
-            }
-        
-        # Calculate AUC metrics
-        precision_points, recall_points, _ = precision_recall_curve(y_test, y_pred_prob)
-        pr_auc = average_precision_score(y_test, y_pred_prob)
-        
-        fpr_points, tpr_points, _ = roc_curve(y_test, y_pred_prob)
-        roc_auc = auc(fpr_points, tpr_points)
-        
-        # Find optimal threshold (maximizing F1)
-        best_f1 = -1
-        optimal_threshold = 0.5
-        
-        for threshold, metrics in metrics_by_threshold.items():
-            if metrics['f1'] > best_f1:
-                best_f1 = metrics['f1']
-                optimal_threshold = threshold
-        
-        results = {
-            'threshold_metrics': metrics_by_threshold,
-            'auc_metrics': {
-                'pr_auc': pr_auc,
-                'roc_auc': roc_auc
-            },
-            'optimal_threshold': optimal_threshold,
-            'optimal_metrics': metrics_by_threshold[optimal_threshold],
-            'predictions': {
-                'y_pred_prob': y_pred_prob.tolist(),
-                'y_true': y_test.tolist()
-            }
-        }
-        
-        self.test_results = results
-        return results
-    
-    def create_detailed_report(self):
-        """Create detailed evaluation report."""
-        if not self.test_results:
-            raise ValueError("No test results available. Run evaluation first.")
-        
-        report = {
-            'evaluation_summary': {
-                'timestamp': datetime.now().isoformat(),
-                'model_type': 'LightGBM',
-                'test_samples': len(self.test_results['predictions']['y_true']),
-                'fraud_rate': np.mean(self.test_results['predictions']['y_true']) * 100
-            },
-            'performance_summary': {
-                'optimal_threshold': self.test_results['optimal_threshold'],
-                'precision_at_optimal': self.test_results['optimal_metrics']['precision'],
-                'recall_at_optimal': self.test_results['optimal_metrics']['recall'],
-                'f1_at_optimal': self.test_results['optimal_metrics']['f1'],
-                'pr_auc': self.test_results['auc_metrics']['pr_auc'],
-                'roc_auc': self.test_results['auc_metrics']['roc_auc']
-            },
-            'business_impact_summary': {
-                'net_savings': self.test_results['optimal_metrics']['business_impact']['net_savings'],
-                'fraud_catch_rate': self.test_results['optimal_metrics']['business_impact']['fraud_catch_rate'],
-                'false_positive_rate': self.test_results['optimal_metrics']['business_impact']['false_positive_rate'],
-                'cost_per_caught_fraud': self.test_results['optimal_metrics']['business_impact']['cost_per_caught_fraud']
-            },
-            'threshold_analysis': {
-                'thresholds_tested': list(self.test_results['threshold_metrics'].keys()),
-                'best_f1_threshold': self.test_results['optimal_threshold']
-            }
-        }
-        
-        return report
-    
-    def create_visualizations(self, save_path='artifacts/evaluation'):
-        """Create comprehensive evaluation visualizations."""
-        save_path = Path(save_path)
-        save_path.mkdir(parents=True, exist_ok=True)
-        
-        if not self.test_results:
-            raise ValueError("No test results available.")
-        
-        print(f"📊 Evaluation results saved to {save_path} (visualizations skipped due to library issues)")
-        
-        # Save key metrics as JSON for reference
-        metrics_summary = {
-            'optimal_threshold': self.test_results['optimal_threshold'],
-            'optimal_metrics': self.test_results['optimal_metrics'],
-            'test_results_summary': {
-                'precision': self.test_results['optimal_metrics']['precision'],
-                'recall': self.test_results['optimal_metrics']['recall'],
-                'f1': self.test_results['optimal_metrics']['f1'],
-                'pr_auc': self.test_results['auc_metrics']['pr_auc'],
-                'business_impact': self.test_results['optimal_metrics']['business_impact']
-            }
-        }
-        
-        with open(save_path / 'metrics_summary.json', 'w') as f:
-            json.dump(metrics_summary, f, indent=2)
-    
-    def save_evaluation_results(self, save_path='artifacts/evaluation'):
-        """Save comprehensive evaluation results."""
-        save_path = Path(save_path)
-        save_path.mkdir(parents=True, exist_ok=True)
-        
-        # Save detailed report
-        report = self.create_detailed_report()
-        
-        with open(save_path / 'evaluation_report.json', 'w') as f:
-            json.dump(report, f, indent=2)
-        
-        # Save threshold analysis data
-        threshold_data = {
-            'threshold_metrics': self.test_results['threshold_metrics'],
-            'predictions': self.test_results['predictions']
-        }
-        
-        with open(save_path / 'threshold_analysis.json', 'w') as f:
-            json.dump(threshold_data, f, indent=2, default=str)
-        
-        # Create markdown summary
-        self.create_markdown_summary(report, save_path)
-        
-        print(f"\nEvaluation results saved to {save_path}")
-    
-    def create_markdown_summary(self, report, save_path):
-        """Create a markdown summary of evaluation results."""
-        summary = f"""# Model Evaluation Summary
+from src import config
+from src.data_pipeline import load_prepared
+from src.features import rule_score
+from src.metrics import best_threshold_by_net_benefit, compute_metrics
 
-**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+MODEL_LABELS = {"prior": "Prior (constant)", "rule": "Risk-points rule", "logreg": "Logistic regression",
+                "gbm": "Gradient boosting (final)"}
 
-## Overview
-- **Model Type:** {report['evaluation_summary']['model_type']}
-- **Test Samples:** {report['evaluation_summary']['test_samples']:,}
-- **Fraud Rate:** {report['evaluation_summary']['fraud_rate']:.2f}%
 
-## Performance Summary
-| Metric | Value |
-|--------|-------|
-| Optimal Threshold | {report['performance_summary']['optimal_threshold']:.3f} |
-| Precision (Optimal) | {report['performance_summary']['precision_at_optimal']:.3f} |
-| Recall (Optimal) | {report['performance_summary']['recall_at_optimal']:.3f} |
-| F1-Score (Optimal) | {report['performance_summary']['f1_at_optimal']:.3f} |
-| PR-AUC | {report['performance_summary']['pr_auc']:.3f} |
-| ROC-AUC | {report['performance_summary']['roc_auc']:.3f} |
+def score_all(prep, meta: dict, model_dir: Path, split: str) -> dict[str, np.ndarray]:
+    X = prep.preprocessor.transform(prep.features[split])
+    logreg = joblib.load(model_dir / "baseline_logreg.joblib")
+    gbm = joblib.load(model_dir / "model.joblib")
+    return {
+        "prior": np.full(len(X), prep.y["train"].mean()),
+        "rule": rule_score(prep.features[split], meta["models"]["rule"]["amount_p95"]),
+        "logreg": logreg.predict_proba(X)[:, 1],
+        "gbm": gbm.predict_proba(X)[:, 1],
+    }
 
-## Business Impact
-| Metric | Value |
-|--------|-------|
-| Net Savings | ${report['business_impact_summary']['net_savings']:,.2f} |
-| Fraud Catch Rate | {report['business_impact_summary']['fraud_catch_rate']:.2%} |
-| False Positive Rate | {report['business_impact_summary']['false_positive_rate']:.2%} |
-| Cost per Caught Fraud | ${report['business_impact_summary']['cost_per_caught_fraud']:,.2f} |
 
-## Recommendations
-1. **Deployment Threshold:** Use {report['performance_summary']['optimal_threshold']:.2f} for optimal F1-score
-2. **Monitoring:** Track false positive rate closely - target < 5%
-3. **Business Value:** Model provides ${report['business_impact_summary']['net_savings']:,.0f} in net savings on test data
-4. **Risk Tolerance:** Adjust threshold based on business priorities:
-   - Lower threshold for higher fraud catch rate
-   - Higher threshold for lower false positive rate
+def bootstrap_ci(y, a, b=None, n=300, seed=config.SEED):
+    rng = np.random.default_rng(seed)
+    aps, deltas = [], []
+    for _ in range(n):
+        i = rng.integers(0, len(y), len(y))
+        if y[i].sum() == 0:
+            continue
+        pa = average_precision_score(y[i], a[i])
+        aps.append(pa)
+        if b is not None:
+            deltas.append(pa - average_precision_score(y[i], b[i]))
+    ci = lambda v: [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
+    return ci(aps), (ci(deltas) if deltas else None)
 
-## Visualizations Available
-All charts and graphs are saved in the evaluation directory.
-"""
-        
-        with open(save_path / 'evaluation_summary.md', 'w') as f:
-            f.write(summary)
 
-def main():
-    """Run comprehensive model evaluation."""
-    print("=" * 60)
-    print("Model Evaluation - Fraud Detection System")
-    print("=" * 60)
-    
-    # Initialize evaluator
-    evaluator = ModelEvaluator()
-    
-    # Load model and data
-    X_test, y_test = evaluator.load_model_and_data()
-    
-    # Calculate performance metrics
-    print("\nCalculating performance metrics...")
-    results = evaluator.calculate_performance_metrics(X_test, y_test)
-    
-    # Create detailed report
-    report = evaluator.create_detailed_report()
-    
-    print("\n📊 Performance Summary:")
-    print(f"  Optimal Threshold: {report['performance_summary']['optimal_threshold']:.3f}")
-    print(f"  Precision: {report['performance_summary']['precision_at_optimal']:.3f}")
-    print(f"  Recall: {report['performance_summary']['recall_at_optimal']:.3f}")
-    print(f"  F1-Score: {report['performance_summary']['f1_at_optimal']:.3f}")
-    print(f"  PR-AUC: {report['performance_summary']['pr_auc']:.3f}")
-    
-    print("\n💰 Business Impact:")
-    print(f"  Net Savings: ${report['business_impact_summary']['net_savings']:,.2f}")
-    print(f"  Fraud Catch Rate: {report['business_impact_summary']['fraud_catch_rate']:.2%}")
-    print(f"  False Positive Rate: {report['business_impact_summary']['false_positive_rate']:.2%}")
-    
-    # Create visualizations
-    evaluator.create_visualizations()
-    
-    # Save results
-    evaluator.save_evaluation_results()
-    
-    print("\n" + "=" * 60)
-    print("Evaluation Complete!")
-    print("=" * 60)
-    
-    return evaluator
+def segment_table(prep, y, score, thr) -> list[dict]:
+    f, pred = prep.features["test"], score >= thr
+    segs = {
+        "Foreign country": f["is_foreign"] == 1, "Domestic": f["is_foreign"] == 0,
+        "New device": f["is_new_device"] == 1, "Known device": f["is_new_device"] == 0,
+        "Night (00-06h)": f["is_night"] == 1, "Daytime": f["is_night"] == 0,
+        "Domestic + known device": (f["is_foreign"] == 0) & (f["is_new_device"] == 0),
+    }
+    rows = []
+    for name, mask in segs.items():
+        m = mask.to_numpy()
+        pos = y[m].sum()
+        rows.append({
+            "segment": name, "transactions": int(m.sum()), "frauds": int(pos),
+            "recall": float(pred[m][y[m] == 1].mean()) if pos else None,
+            "precision": float(y[m][pred[m]].mean()) if pred[m].any() else None,
+        })
+    return rows
+
+
+def cost_sensitivity(prep, scores, meta) -> list[dict]:
+    yv, yt = prep.y["val"], prep.y["test"]
+    av, at = prep.raw["val"]["amount"].to_numpy(), prep.raw["test"]["amount"].to_numpy()
+    rows = []
+    for rc in (1.0, 2.0, 5.0, 10.0, 25.0, 50.0):
+        thr, _ = best_threshold_by_net_benefit(yv, meta["_val_scores"]["gbm"], av, rc)
+        m = compute_metrics(yt, scores["gbm"], at, thr, rc)
+        rows.append({"review_cost": rc, "threshold": m["threshold"], "alerts": m["alerts"],
+                     "precision": m["precision"], "recall": m["recall"], "net_benefit": m["net_benefit"]})
+    return rows
+
+
+def run_evaluation(artifact_dir: Path | None = None, data_path=config.DATA_PATH, n_boot: int = 300) -> dict:
+    art = Path(artifact_dir or config.ARTIFACT_DIR)
+    prep = load_prepared(data_path, art)
+    meta = json.loads((art / "model" / "metadata.json").read_text())
+    y_val, y_test = prep.y["val"], prep.y["test"]
+    amt_test = prep.raw["test"]["amount"].to_numpy()
+
+    meta["_val_scores"] = score_all(prep, meta, art / "model", "val")
+    scores = score_all(prep, meta, art / "model", "test")
+    results = {}
+    for k in MODEL_LABELS:
+        thr = meta["models"][k]["threshold"]
+        results[k] = compute_metrics(y_test, scores[k], amt_test, np.inf if thr is None else thr)
+        results[k]["label"] = MODEL_LABELS[k]
+    results["gbm"]["pr_auc_ci95"], results["gbm"]["pr_auc_delta_vs_logreg_ci95"] = bootstrap_ci(
+        y_test, scores["gbm"], scores["logreg"], n_boot)
+    results["rule"]["pr_auc_ci95"], _ = bootstrap_ci(y_test, scores["rule"], None, n_boot)
+    results["logreg"]["pr_auc_ci95"], _ = bootstrap_ci(y_test, scores["logreg"], None, n_boot)
+
+    alert_all = compute_metrics(y_test, np.ones(len(y_test)), amt_test, 0.5)
+    summary = {
+        "test_rows": int(len(y_test)), "test_frauds": int(y_test.sum()), "test_fraud_rate": float(y_test.mean()),
+        "total_fraud_amount": float(amt_test[y_test == 1].sum()),
+        "models": results,
+        "alert_on_everything_net_benefit": alert_all["net_benefit"],
+        "cost_sensitivity": cost_sensitivity(prep, scores, meta),
+        "segments": segment_table(prep, y_test, scores["gbm"], meta["models"]["gbm"]["threshold"]),
+        "validation_vs_test_pr_auc": {k: [meta["models"][k]["validation"]["pr_auc"], results[k]["pr_auc"]]
+                                      for k in MODEL_LABELS},
+    }
+
+    # Net benefit as a function of threshold (test), for the cost curve figure
+    grid = np.unique(np.quantile(scores["gbm"], np.linspace(0.90, 0.9999, 250)))
+    curves = {
+        "net_benefit_grid": grid,
+        "net_benefit_test": np.array([compute_metrics(y_test, scores["gbm"], amt_test, g)["net_benefit"] for g in grid]),
+        "net_benefit_val": np.array([compute_metrics(y_val, meta["_val_scores"]["gbm"],
+                                                     prep.raw["val"]["amount"].to_numpy(), g)["net_benefit"] for g in grid]),
+        "chosen_threshold": np.array([meta["models"]["gbm"]["threshold"]]),
+        "y_test": y_test, "score_gbm": scores["gbm"], "score_logreg": scores["logreg"], "score_rule": scores["rule"],
+    }
+    for k in ("gbm", "logreg", "rule"):
+        p, r, _ = precision_recall_curve(y_test, scores[k])
+        curves[f"pr_precision_{k}"], curves[f"pr_recall_{k}"] = p, r
+
+    out = art / "evaluation"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "test_metrics.json").write_text(json.dumps(summary, indent=2, default=float))
+    np.savez_compressed(out / "curves.npz", **curves)
+    g = results["gbm"]
+    print(f"TEST gbm: PR-AUC {g['pr_auc']:.3f} CI{np.round(g['pr_auc_ci95'], 3)} | ROC-AUC {g['roc_auc']:.3f} | "
+          f"P {g['precision']:.3f} R {g['recall']:.3f} F1 {g['f1']:.3f} | net benefit ${g['net_benefit']:,.0f}")
+    return summary
+
 
 if __name__ == "__main__":
-    evaluator = main()
+    run_evaluation()
