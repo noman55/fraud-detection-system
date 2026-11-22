@@ -3,9 +3,9 @@ FROM python:3.10-slim
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
-# Serving needs only the runtime subset of requirements.txt
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Serving needs only the runtime subset (training/report/test dependencies stay out of the image)
+COPY requirements-serving.txt .
+RUN pip install --no-cache-dir -r requirements-serving.txt
 
 COPY src ./src
 COPY serving ./serving

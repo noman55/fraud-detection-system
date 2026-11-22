@@ -1,0 +1,10 @@
+# Runtime-only pinned dependencies for the API / batch CLI (used by the Dockerfile).
+# Training, benchmarking, tests and report generation use the full requirements.txt.
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.13.1
+scikit-learn==1.5.2
+joblib==1.4.2
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.3
