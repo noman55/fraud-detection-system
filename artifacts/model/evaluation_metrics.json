@@ -1,0 +1,24 @@
+{
+  "metrics": {
+    "validation": {
+      "precision_recall_auc": 0.21858807512405543,
+      "roc_auc": 0.5615179894943707,
+      "f1": 0.2442953020134228,
+      "accuracy": 0.9437,
+      "optimal_threshold": 0.5087702216977618,
+      "precision_at_optimal": 0.883495145631068,
+      "recall_at_optimal": 0.14285714285714285,
+      "f1_at_optimal": 0.24594594592198282,
+      "confusion_matrix": [
+        [
+          9351,
+          12
+        ],
+        [
+          546,
+          91
+        ]
+      ],
+      "business_impact": {
+        "fraud_amount_saved": -26.797458628102273,
+        "investigation_cost": 

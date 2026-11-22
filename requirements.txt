@@ -1,0 +1,28 @@
+# Core ML & Data Science
+scikit-learn==1.5.2
+lightgbm==4.6.0
+pandas==2.2.3
+numpy==1.26.4
+
+# API & Web Framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.3
+python-multipart==0.0.15
+
+# Visualization & Reporting
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# Utilities & Serialization
+joblib==1.4.2
+python-dotenv==1.0.1
+structlog==24.4.0
+
+# Testing & Quality
+pytest==8.3.4
+pytest-cov==5.0.0
+
+# Development
+jupyter==1.1.1
+ipython==8.27.0

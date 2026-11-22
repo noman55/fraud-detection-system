@@ -1,0 +1,11 @@
+Submit - Single PDF file and GitHub repository link mentioned in PDF for evaluation.
+
+Frequently Asked Questions (FAQ) & Academic Integrity
+
+• Is Docker containerization mandatory? No. While containerizing with a Dockerfile and testing locally demonstrates excellent engineering hygiene, it is optional. A clean, reproducible Python environment with a pinned requirements.txt is fully acceptable.
+
+• Will marks be deducted if my model does not reach 95%+ accuracy? No. Marks are awarded for engineering correctness, leak-free design, appropriate metric choice (e.g. PR-AUC for imbalanced fraud vs raw accuracy), and thorough interpretation - not for chasing synthetic leaderboard scores.
+
+• How should production metrics be reported without a production cluster? Treat this as an empirical ablation experiment. Write a benchmarking script that fires 100+ requests through your API (or scores a batch dataset), report the 50th, 95th, and 99th percentile latencies (or records/sec), and detail a realistic drift monitoring proposal in your report.
+
+• Academic Integrity & Originality: All code and technical writing must represent the original work of the student. While standard open-source libraries (Scikit-Learn, LightGBM, FastAPI, Pydantic) are expected, code copied directly from peers or unreferenced repositories will result in zero marks and disciplinary review as per BITS Pilani WILP academic regulations.
