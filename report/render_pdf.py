@@ -178,8 +178,7 @@ def _cover(cv):
            Paragraph(cv["subtitle"], st(fontName="Helvetica", fontSize=12, textColor=INK, leading=16, spaceAfter=20))]
     s = cv["student"]
     info = Table([[Paragraph("<b>Student ID</b>", ST["p"]), Paragraph(s["id"], ST["p"])],
-                  [Paragraph("<b>Student name</b>", ST["p"]), Paragraph(s["name"], ST["p"])],
-                  [Paragraph("<b>Submission date</b>", ST["p"]), Paragraph(s["date"], ST["p"])]], colWidths=[3.4 * cm, 8 * cm], hAlign="LEFT")
+                  [Paragraph("<b>Student name</b>", ST["p"]), Paragraph(s["name"], ST["p"])]], colWidths=[3.4 * cm, 8 * cm], hAlign="LEFT")
     info.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.4, colors.HexColor("#D5DBE3")), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                               ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
     out += [info, Spacer(1, 14)]

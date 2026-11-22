@@ -100,7 +100,7 @@ def render_docx(blocks, cover, path: Path):
     p = d.add_paragraph(); _runs(p, cover["subtitle"], 13, INK)
     p = d.add_paragraph(); p.paragraph_format.space_before = Pt(26)
     s = cover["student"]
-    for k, v in (("Student ID", s["id"]), ("Student name", s["name"]), ("Submission date", s["date"])):
+    for k, v in (("Student ID", s["id"]), ("Student name", s["name"])):
         _runs(p, f"{k}: ", 11, NAVY, True); _runs(p, v + "\n", 11)
     p = d.add_paragraph(); p.paragraph_format.space_before = Pt(14)
     _runs(p, "Code repository (public): ", 11, NAVY, True)

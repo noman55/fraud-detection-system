@@ -18,7 +18,7 @@ from src import config
 ART = config.ARTIFACT_DIR
 FIG = Path(__file__).resolve().parent / "figures"
 
-STUDENT = {"id": "2025EM1200253", "name": "MOHAMMED NOMAN RAZVI", "date": "22 November 2026"}
+STUDENT = {"id": "2025EM1200253", "name": "MOHAMMED NOMAN RAZVI"}
 REPO_URL = "https://github.com/noman55/fraud-detection-system"
 FILENAME = f"MLME_Assignment_{STUDENT['id']}_MOHAMMED_NOMAN_RAZVI"
 
