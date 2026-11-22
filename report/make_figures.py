@@ -184,7 +184,7 @@ def latency():
         ax2.text(xi, s["p95"] + 9, f"p95 {s['p95']:.0f} ms", color="#8A5A00", fontsize=7.6, fontweight="bold", ha="center",
                  bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.2))
     ax2.axhline(100, color=RED, ls="--", lw=1)
-    ax2.text(-0.42, 104, "100 ms target", color=RED, fontsize=7.4, ha="left")
+    ax2.text(1.5, 104, "100 ms target", color=RED, fontsize=7.4, ha="center", bbox=dict(fc="white", ec="none", alpha=0.9, pad=1))
     ax2.set_ylabel("p95 latency (ms)", color="#8A5A00")
     ax2.set_ylim(0, 150)
     ax2.spines["right"].set_visible(True)

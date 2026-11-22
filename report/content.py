@@ -29,12 +29,14 @@ def _j(p):
 
 def _count_tests() -> str:
     try:
-        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
+        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-o", "addopts=", "-p", "no:cacheprovider"],
                              cwd=config.ROOT, capture_output=True, text=True, timeout=120).stdout
         m = re.search(r"(\d+) tests? collected", out)
-        return m.group(1) if m else "?"
-    except Exception:
-        return "?"
+        if not m:
+            raise RuntimeError("could not count tests")
+        return m.group(1)
+    except Exception as exc:
+        raise RuntimeError("test count unavailable; run the report from the project virtualenv") from exc
 
 
 def load_all() -> dict:
@@ -217,7 +219,7 @@ def build_blocks(d: dict) -> list[dict]:
         rows.append([nm, pr, f"{m['roc_auc']:.3f}", f"{m['precision']:.2f}", f"{m['recall']:.2f}", f"{m['f1']:.2f}", f"{m['f1_macro']:.2f}",
                      f"{m['recall_at_precision_80']:.2f}", f"{m['alerts']:,}", usd(m["net_benefit"])])
     table(["Model", "PR-AUC [95% CI]", "ROC-AUC", "Prec.", "Recall", "F1", "F1-mac", "R@P80", "Alerts", "Net benefit"], rows,
-          [0.19, 0.17, 0.095, 0.06, 0.07, 0.05, 0.075, 0.065, 0.065, 0.16],
+          [0.19, 0.17, 0.095, 0.06, 0.07, 0.05, 0.075, 0.085, 0.065, 0.14],
           f"Table 4. Held-out test window ({T['test_rows']:,} transactions, {T['test_frauds']} frauds, {usd(T['total_fraud_amount'])} total fraud loss). "
           f"Alerting on every transaction would give -{usd(abs(T['alert_on_everything_net_benefit']))}.", align=["l", "l", "r", "r", "r", "r", "r", "r", "r", "r"])
     add({"t": "figrow", "paths": [FIG / "pr_curves.png", FIG / "cost_curve.png"],
